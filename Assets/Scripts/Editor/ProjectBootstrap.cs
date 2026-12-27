@@ -98,4 +98,14 @@ public static class ProjectBootstrap
         return m;
     }
 }
+
+public class KeremBuildSceneHook : IPreprocessBuildWithReport
+{
+    public int callbackOrder => 0;
+    public void OnPreprocessBuild(UnityEditor.Build.Reporting.BuildReport report)
+    {
+        if (!File.Exists("Assets/Scenes/Main.unity"))
+            ProjectBootstrap.CreateScene();
+    }
+}
 #endif
