@@ -1,15 +1,28 @@
 name: Build Android APK
 
 on:
-  workflow_dispatch:
   push:
     branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: android-apk-build
+  cancel-in-progress: true
 
 jobs:
   build:
     name: Unity Android Build
     runs-on: ubuntu-latest
     steps:
+      - name: Check Unity license configuration
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "::error::UNITY_LICENSE secret is missing. Add your Unity Personal license file as a GitHub Actions secret before building."
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@v4
         with:
@@ -26,7 +39,7 @@ jobs:
           projectPath: .
           buildName: KEREM_GTA_6_MOBILE
           buildsPath: build
-          androidAppBundle: false
+          androidExportType: androidPackage
           allowDirtyBuild: true
 
       - name: Upload APK
